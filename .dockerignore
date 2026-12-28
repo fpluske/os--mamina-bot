@@ -1,0 +1,11 @@
+.git/
+.devcontainer/
+.github/
+.gitignore
+.dockerignore
+README.md
+config.json
+data/
+__pycache__/
+*.pyc
+docker-compose.yml.example

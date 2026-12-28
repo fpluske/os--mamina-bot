@@ -1,0 +1,21 @@
+# Příklad použití image z GitHub Container Registry (GHCR).
+# Image builduje a publikuje GitHub Actions workflow
+# .github/workflows/publish-docker.yml při pushi do main / tagu.
+#
+# Použití: zkopíruj jako docker-compose.yml, doplň <tvuj-username>/<repo>
+# a vytvoř vedle souboru config.json (viz config.example.json).
+
+services:
+  voice-limit-bot:
+    # nahraď ownera/repo tvým GitHub username/repository:
+    image: ghcr.io/owner/voice-limit-bot:latest
+    # nebo konkrétní verze z tagu: ghcr.io/owner/voice-limit-bot:1.0.0
+    restart: unless-stopped
+    # config.json musí existovat vedle compose souboru (token + user IDs)
+    volumes:
+      - ./config.json:/app/config.json:ro
+      # data/ drží usage.json - limitace přežije restart kontejneru
+      - voice-limit-data:/app/data
+
+volumes:
+  voice-limit-data:

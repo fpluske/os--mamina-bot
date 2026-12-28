@@ -47,6 +47,28 @@ pip install -r requirements.txt
 python bot.py
 ```
 
+## Docker
+
+Image se builduje a publikuje na **GitHub Container Registry** (`ghcr.io`)
+automaticky přes GitHub Actions – viz `.github/workflows/publish-docker.yml`
+(při pushi do `main` nebo při tagu `v*`).
+
+Lokální build:
+
+```bash
+docker build -t voice-limit-bot .
+```
+
+Spuštění přes Docker Compose (používá image z GHCR):
+
+```bash
+cp docker-compose.yml.example docker-compose.yml
+# doplň ./config.json (viz výše) a uprav image na ghcr.io/<tvój-username>/<repo>/voice-limit-bot
+docker compose up -d
+```
+
+`data/` je named volume, takže limitace přežije restart kontejneru.
+
 ## Poznámky / limity
 
 - Discord API **neumožňuje úplně zakázat** připojení do voice – nejbližší
