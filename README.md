@@ -53,6 +53,19 @@ Image se builduje a publikuje na **GitHub Container Registry** (`ghcr.io`)
 automaticky přes GitHub Actions – viz `.github/workflows/publish-docker.yml`
 (při pushi do `main` nebo při tagu `v*`).
 
+Docker verze bere konfiguraci z **`.env`** (ne z `config.json`):
+
+```bash
+cp .env.example .env    # doplň DISCORD_TOKEN, WATCHED_USER_IDS, ...
+```
+
+```env
+DISCORD_TOKEN=TVUJ_TOKEN
+WATCHED_USER_IDS=123456789012345678
+DAILY_LIMIT_HOURS=1
+DISCONNECT_CHANNEL_ID=
+```
+
 Lokální build:
 
 ```bash
@@ -63,11 +76,14 @@ Spuštění přes Docker Compose (používá image z GHCR):
 
 ```bash
 cp docker-compose.yml.example docker-compose.yml
-# doplň ./config.json (viz výše) a uprav image na ghcr.io/<tvój-username>/<repo>/voice-limit-bot
+# uprav image na ghcr.io/<tvůj-username>/<repo>/voice-limit-bot
 docker compose up -d
 ```
 
 `data/` je named volume, takže limitace přežije restart kontejneru.
+
+> `bot.py` umí číst konfiguraci i z `config.json` – to slouží pro lokální
+> spuštění bez Dockeru (`python bot.py`). V Dockeru má přednost `.env`.
 
 ## Poznámky / limity
 

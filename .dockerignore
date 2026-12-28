@@ -3,6 +3,8 @@
 .github/
 .gitignore
 .dockerignore
+.env
+.env.example
 README.md
 config.json
 data/

@@ -15,6 +15,7 @@ Požadavky:
 """
 
 import json
+import os
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -28,9 +29,29 @@ USAGE_FILE = BASE_DIR / "data" / "usage.json"
 
 
 def load_config():
-    if not CONFIG_FILE.exists():
-        raise SystemExit("Chybí config.json - zkopíruj config.example.json a doplň hodnoty.")
-    return json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+    """
+    Konfigurace: primárně z proměnných prostředí (Docker / .env),
+    záloha config.json pro lokální spuštění bez Dockeru.
+    """
+    token = os.environ.get("DISCORD_TOKEN")
+    if token:
+        ids_raw = os.environ.get("WATCHED_USER_IDS", "")
+        ids = [int(x.strip()) for x in ids_raw.split(",") if x.strip()]
+        if not ids:
+            raise SystemExit("Chybí WATCHED_USER_IDS v .env (čárkou oddělená ID).")
+        channel = os.environ.get("DISCONNECT_CHANNEL_ID", "").strip()
+        return {
+            "token": token,
+            "watched_user_ids": ids,
+            "daily_limit_hours": float(os.environ.get("DAILY_LIMIT_HOURS", "1")),
+            "disconnect_channel_id": int(channel) if channel else None,
+        }
+    if CONFIG_FILE.exists():
+        return json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+    raise SystemExit(
+        "Chybí konfigurace! Buď vytvoř config.json (viz config.example.json), "
+        "nebo doplň .env (DISCORD_TOKEN, WATCHED_USER_IDS)."
+    )
 
 
 cfg = load_config()
