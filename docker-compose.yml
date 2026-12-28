@@ -8,7 +8,7 @@
 services:
   voice-limit-bot:
     # nahraď ownera/repo tvým GitHub username/repository:
-    image: ghcr.io/owner/voice-limit-bot:latest
+    image: ghcr.io/fpluske/os--mamina-bot/voice-limit-bot:latest
     # nebo konkrétní verze z tagu: ghcr.io/owner/voice-limit-bot:1.0.0
     restart: unless-stopped
     # config.json musí existovat vedle compose souboru (token + user IDs)
