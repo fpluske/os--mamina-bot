@@ -186,19 +186,18 @@ class VoiceLimitBot(commands.Bot):
     # ------------------------------------------------------------------
     async def force_disconnect(self, member: discord.Member, reason: str):
         """
-        Odpojí člena z voice kanálu. discord.py 2.x umí member.move(None),
-        které člena ze voice jednoduše odpojí (neposílá ho do žádného
-        kanálu). Pokud je v configu nastavený disconnect_channel_id,
-        přesuneme člena tam (některé servery vyžadují cílový kanál pro
-        "move"), jinak použijeme move(None).
+        Odpojí člena z voice kanálu. Správná metoda v discord.py 2.x je
+        member.move_to(channel) - s None člena odpojí z voice ("kick").
+        Pokud je v configu nastavený disconnect_channel_id, přesuneme
+        člena tam, jinak move_to(None) = přímé odpojení.
         """
         guild = member.guild
         ch = guild.get_channel(DISCONNECT_CHANNEL_ID) if DISCONNECT_CHANNEL_ID else None
         try:
             if ch is not None:
-                await member.move(ch)
+                await member.move_to(ch)
             else:
-                await member.move(None)   # discord.py >= 2.6: odpojí člena z voice
+                await member.move_to(None)  # kick z voice (discord.py >= 1.1)
         except discord.Forbidden:
             print(f"[WARN] Nemám oprávnění Move Members pro {member} - zkus oprávnění.")
         except Exception as e:
@@ -215,17 +214,28 @@ class VoiceLimitBot(commands.Bot):
     # ------------------------------------------------------------------
     # Watchdog: každých 30 s zkontroluje, zda sledovaný uživatel už
     # vyčerpal limit, případně ho odpojí (pojištění, pokud by event
-    # kvůli restartu nebo výpadku unikl)
+    # kvůli restartu nebo výpadku unikl).
+    # Používá veřejné API (cached members + member.voice), ne privátní
+    # atributy - guild.voice_states v discord.py 2.x neexistuje!
     # ------------------------------------------------------------------
     @tasks.loop(seconds=30)
     async def limit_watchdog(self):
-        for guild in self.guilds:
-            for state in guild.voice_states.values():  # veřejné API voice stavů
-                if state.user_id in WATCHED_IDS and store.blocked(state.user_id):
-                    member = guild.get_member(state.user_id)
-                    if member and member.voice and not member.bot:
+        await self._check_watchdog()
+
+    async def _check_watchdog(self):
+        """Kontrolní logika watchdogu (oddělená od loopu, aby šla testovat)."""
+        try:
+            for guild in self.guilds:
+                # members jsou cached (intents.members = True)
+                for member in guild.members:
+                    if member.bot or member.id not in WATCHED_IDS:
+                        continue
+                    if member.voice is not None and store.blocked(member.id):
                         await self.force_disconnect(member,
                             "⏰ Vyčerpal jsi denní voice limit.")
+        except Exception as e:
+            # watchdog nesmí shodit bota - jen logged a pokračuje
+            print(f"[ERR] limit_watchdog selhal: {e}")
 
     @limit_watchdog.before_loop
     async def before_watchdog(self):
