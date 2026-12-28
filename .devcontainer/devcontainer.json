@@ -1,0 +1,21 @@
+{
+  "name": "cline-sandbox",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "moby": false
+    }
+  },
+  "runArgs": [
+    "--privileged",
+    "--network=pasta:-T,8080",
+    "--userns=keep-id",
+    "--security-opt", "label=disable",
+    "-p", "8081:8081"
+  ],
+  "remoteUser": "vscode",
+  "remoteEnv": { "SSH_AUTH_SOCK": "", "GPG_AGENT_INFO": "", "DISPLAY": "", "WAYLAND_DISPLAY": "" },
+  "customizations": {
+    "vscode": { "extensions": ["saoudrizwan.claude-dev"] }
+  }
+}
