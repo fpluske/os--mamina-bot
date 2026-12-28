@@ -177,7 +177,7 @@ class VoiceLimitBot(commands.Bot):
             if store.blocked(member.id):
                 await self.notify(member,
                                   "⚠️ Denní voice limit byl překročen. "
-                                  "Další připojení bude blokované do konce dne (UTC).")
+                                  "Další připojení bude blokované do konce dne (UTC). https://klipy.com/gifs/im-out-on-the-porch-fexsh")
             return
 
 
