@@ -1,7 +1,7 @@
 # Voice-Limit Bot
 
 Discord bot, který sleduje vybrané **user ID** a hlídá čas strávený na voice
-kanálech. Když user překročí **denní limit** (výchozí 1 hodina), bot ho
+kanálech. Když user překročí **denní limit** (výchozí 60 minut), bot ho
 **odpojí** z voice a další připojení blokuje **do konce dne** (reset v 00:00 UTC).
 
 ## Jak to funguje
@@ -30,13 +30,14 @@ cp config.example.json config.json
 {
   "token": "TVŮJ_TOKEN",
   "watched_user_ids": [123456789012345678],
-  "daily_limit_hours": 1,
+  "daily_limit_minutes": 60,
   "disconnect_channel_id": null
 }
 ```
 
 - `watched_user_ids` – ID userů, které bot hlídá (lze jich přidat více)
-- `daily_limit_hours` – denní limit v hodinách (výchozí 1)
+- `daily_limit_minutes` – denní limit v **minutách** (výchozí 60 = 1 hodina;
+  starý klíč `daily_limit_hours` se stále podporuje)
 - `disconnect_channel_id` – nepovinné; pokud bot nemá oprávnění odpojit
   přes `move(None)`, může člena přesunout do tohoto kanálu
 
@@ -62,7 +63,7 @@ cp .env.example .env    # doplň DISCORD_TOKEN, WATCHED_USER_IDS, ...
 ```env
 DISCORD_TOKEN=TVUJ_TOKEN
 WATCHED_USER_IDS=123456789012345678
-DAILY_LIMIT_HOURS=1
+DAILY_LIMIT_MINUTES=60
 DISCONNECT_CHANNEL_ID=
 ```
 

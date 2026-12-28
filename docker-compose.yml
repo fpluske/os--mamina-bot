@@ -3,7 +3,7 @@
 # .github/workflows/publish-docker.yml při pushi do main / tagu.
 #
 # Konfigurace: doplň .env vedle tohoto souboru (viz .env.example):
-# DISCORD_TOKEN, WATCHED_USER_IDS, DAILY_LIMIT_HOURS, DISCONNECT_CHANNEL_ID
+# DISCORD_TOKEN, WATCHED_USER_IDS, DAILY_LIMIT_MINUTES, DISCONNECT_CHANNEL_ID
 
 services:
   voice-limit-bot:

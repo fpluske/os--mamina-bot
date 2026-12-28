@@ -2,7 +2,7 @@
 Discord Voice-Limit Bot
 -----------------------
 Sleduje vybrané user ID a hlídá, kolik času stráví na voice kanálech.
-Když user překročí denní limit (výchozí 1 hodina / den), bot ho odpojí
+Když user překročí denní limit (výchozí 60 minut / den), bot ho odpojí
 z voice a už se nemůže připojit, dokud nepřijde nový den (reset v 00:00 UTC).
 
 Požadavky:
@@ -43,7 +43,7 @@ def load_config():
         return {
             "token": token,
             "watched_user_ids": ids,
-            "daily_limit_hours": float(os.environ.get("DAILY_LIMIT_HOURS", "1")),
+            "daily_limit_minutes": float(os.environ.get("DAILY_LIMIT_MINUTES", "60")),
             "disconnect_channel_id": int(channel) if channel else None,
         }
     if CONFIG_FILE.exists():
@@ -57,7 +57,9 @@ def load_config():
 cfg = load_config()
 TOKEN = cfg["token"]
 WATCHED_IDS = {int(x) for x in cfg["watched_user_ids"]}
-LIMIT_SECONDS = float(cfg.get("daily_limit_hours", 1.0)) * 3600
+# Limit v minutách; starý klíč daily_limit_hours se stále podporuje (×60)
+LIMIT_SECONDS = float(cfg.get("daily_limit_minutes",
+                              float(cfg.get("daily_limit_hours", 1.0)) * 60)) * 60
 DISCONNECT_CHANNEL_ID = cfg.get("disconnect_channel_id")  # nepovinné
 
 
@@ -139,7 +141,7 @@ class VoiceLimitBot(commands.Bot):
     async def on_ready(self):
         print(f"[OK] Bot připojen jako {self.user} (id={self.user.id})")
         print(f"[OK] Sledované ID: {sorted(WATCHED_IDS)}")
-        print(f"[OK] Denní limit: {LIMIT_SECONDS / 3600:.2f} h (reset {today_key()} -> next day UTC)")
+        print(f"[OK] Denní limit: {LIMIT_SECONDS / 60:.1f} min (reset {today_key()} -> next day UTC)")
         self.limit_watchdog.start()
 
     # ------------------------------------------------------------------
@@ -156,16 +158,16 @@ class VoiceLimitBot(commands.Bot):
             if store.blocked(member.id):
                 await self.force_disconnect(member,
                                             "🚫 Vyčerpal jsi denní limit na voice! "
-                                            f"Limit: {LIMIT_SECONDS/3600:.1f} h/den. "
+                                            f"Limit: {LIMIT_SECONDS/60:.0f} min/den. "
                                             "Zkus to znovu až nový den (reset v 00:00 UTC).")
                 return
             # Přesun mezi kanály: nejdřív ukončit starou relaci, pak začít novou
             if before.channel is not None:
                 store.session_end(member.id)
             store.session_start(member.id)
-            used_h = store.elapsed(member.id) / 3600
+            used_min = store.elapsed(member.id) / 60
             await self.notify(member,
-                              f"ℹ️ Voice limit: nyní {used_h:.2f} h / {LIMIT_SECONDS/3600:.1f} h denně.")
+                              f"ℹ️ Voice limit: nyní {used_min:.1f} min / {LIMIT_SECONDS/60:.0f} min denně.")
             return
 
         # 2) Uživatel ODPOJUJE z voice -> zapíšeme elapsed čas
